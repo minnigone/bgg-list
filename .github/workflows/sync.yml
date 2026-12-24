@@ -1,0 +1,40 @@
+name: Sync BGG Collection
+
+on:
+  schedule:
+    # 매주 월요일 03:00 KST (일요일 18:00 UTC)
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch BGG collection and generate data.js
+        env:
+          BGG_TOKEN: ${{ secrets.BGG_TOKEN }}
+          BGG_DELAY_SEC: '5.0'
+        run: python scripts/sync_bgg.py
+
+      - name: Commit and push updated data.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js
+          if git diff --staged --quiet; then
+            echo "No changes in data.js"
+          else
+            git commit -m "chore: sync BGG collection data ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi

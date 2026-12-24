@@ -1,0 +1,20 @@
+{
+  "catalog_title": "apple10045 보드게임 보유 목록",
+  "club_mode": false,
+  "members": [
+    {
+      "name": "한민",
+      "bgg_username": "apple10045",
+      "enabled": true
+    }
+  ],
+  "manual_games": [
+    {
+      "_comment": "BGG 계정이 없는 모임원이나 수동 추가할 게임 예시 (enabled를 true로 바꾸면 동기화에 포함됩니다)",
+      "owner": "예시_모임원",
+      "bgg_id": 224517,
+      "copies": 1,
+      "enabled": false
+    }
+  ]
+}

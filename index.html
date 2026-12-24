@@ -1212,15 +1212,19 @@
       let SPRITES_AVAILABLE = false;
       let ALL_OWNERS = [];
 
+      const DEFAULT_TYPE = 'boardgame';
+      const DEFAULT_SORT = 'rank';
+      const DEFAULT_DIR = 'asc';
+
       const state = {
-        query: sessionStorage.getItem('bgg_query_v2') || '',
-        type: sessionStorage.getItem('bgg_type_v2') || 'all',
-        players: sessionStorage.getItem('bgg_players_v2') || 'all',
-        sort: sessionStorage.getItem('bgg_sort_v2') || 'rating',
-        dir: sessionStorage.getItem('bgg_dir_v2') || 'desc',
-        mechs: safeJsonParse(sessionStorage.getItem('bgg_mechs_v2'), []),
-        mechMode: sessionStorage.getItem('bgg_mech_mode_v2') || 'AND',
-        owners: safeJsonParse(sessionStorage.getItem('bgg_owners_v2'), []),
+        query: '',
+        type: DEFAULT_TYPE,
+        players: 'all',
+        sort: DEFAULT_SORT,
+        dir: DEFAULT_DIR,
+        mechs: [],
+        mechMode: 'AND',
+        owners: [],
         limit: PAGE_SIZE
       };
 
@@ -1739,7 +1743,7 @@
       function hasActiveFilters() {
         return !!(
           state.query.trim() ||
-          state.type !== 'all' ||
+          state.type !== DEFAULT_TYPE ||
           state.players !== 'all' ||
           state.mechs.length > 0 ||
           state.owners.length > 0
@@ -1754,9 +1758,13 @@
         const visible = filtered.slice(0, state.limit);
 
         els.resetFiltersBtn.classList.toggle('visible', hasActiveFilters());
-        els.statusText.innerHTML = filtered.length === DATA.total
-          ? `총 <strong>${DATA.total.toLocaleString()}</strong>종 중 <strong>${visible.length.toLocaleString()}</strong>종 표시`
-          : `검색 결과 <strong>${filtered.length.toLocaleString()}</strong>종 (전체 ${DATA.total.toLocaleString()}종)`;
+        if (filtered.length === DATA.total) {
+          els.statusText.innerHTML = `총 <strong>${DATA.total.toLocaleString()}</strong>종 중 <strong>${visible.length.toLocaleString()}</strong>종 표시`;
+        } else if (!hasActiveFilters() && state.type === 'boardgame') {
+          els.statusText.innerHTML = `본판 <strong>${filtered.length.toLocaleString()}</strong>종 중 <strong>${visible.length.toLocaleString()}</strong>종 표시 (전체 ${DATA.total.toLocaleString()}종)`;
+        } else {
+          els.statusText.innerHTML = `검색 결과 <strong>${filtered.length.toLocaleString()}</strong>종 (전체 ${DATA.total.toLocaleString()}종)`;
+        }
 
         if (DATA.total === 0) {
           els.gameGrid.innerHTML = `
@@ -2202,8 +2210,10 @@
 
       function resetAllFilters() {
         state.query = '';
-        state.type = 'all';
+        state.type = DEFAULT_TYPE;
         state.players = 'all';
+        state.sort = DEFAULT_SORT;
+        state.dir = DEFAULT_DIR;
         state.mechs = [];
         state.owners = [];
         state.limit = PAGE_SIZE;

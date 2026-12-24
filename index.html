@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>보드게임 보유 목록</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f0f2f6;
+      --surface-hover: #e7ebf2;
+      --border: #e2e6ee;
+      --text: #141821;
+      --text-2: #525b6e;
+      --text-3: #838da1;
+      --accent: #3b6ef6;
+      --accent-soft: rgba(59, 110, 246, 0.11);
+      --accent-text: #2753d1;
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #dc2626;
+      --rose-soft: rgba(220, 38, 38, 0.11);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.11);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --sheet-bg: #ffffff;
+      --backdrop: rgba(10, 14, 24, 0.48);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0e1117;
+      --surface: #161b24;
+      --surface-2: #1f2633;
+      --surface-hover: #283142;
+      --border: #2a3344;
+      --text: #eef2f8;
+      --text-2: #a5b0c4;
+      --text-3: #717e96;
+      --accent: #6390ff;
+      --accent-soft: rgba(99, 144, 255, 0.16);
+      --accent-text: #8eb0ff;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #f87171;
+      --rose-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.55);
+      --sheet-bg: #161b24;
+      --backdrop: rgba(0, 0, 0, 0.68);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .header-left { min-width: 0; }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sync-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .stat-pill strong { color: var(--text); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-hover); }
+    .icon-btn.square { width: 36px; padding: 0; font-size: 16px; }
+
+    /* Controls panel */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-3);
+      pointer-events: none;
+      font-size: 15px;
+    }
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-hover);
+      color: var(--text-2);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .search-clear.visible { display: inline-flex; }
+
+    /* Quick mechanism suggestions under search */
+    .quick-mechs {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .quick-mechs.visible { display: flex; }
+    .quick-label {
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+
+    /* Chip rows */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .row-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .chip:hover { background: var(--surface-hover); color: var(--text); }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .chip.subtle-badge {
+      cursor: default;
+      background: transparent;
+      border-style: dashed;
+      font-size: 11px;
+      height: 24px;
+      padding: 0 8px;
+      color: var(--text-3);
+    }
+
+    /* Toolbar: mechanism button + sort */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mech-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mech-trigger:hover { background: var(--surface-hover); }
+    .mech-trigger.has-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .mode-pill {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .sort-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .sort-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .sort-dir-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sort-dir-btn:hover { background: var(--surface-hover); }
+
+    /* Active selected mechanism pills */
+    .selected-mechs-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .selected-mechs-bar.visible { display: flex; }
+    .active-mech-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .active-mech-tag:hover { border-color: var(--accent); }
+
+    /* Owner filter bar (shown when club/multi-owner data exists) */
+    .owner-row {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .owner-row.visible { display: flex; }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 2px 10px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .reset-link {
+      border: none;
+      background: transparent;
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: none;
+    }
+    .reset-link.visible { display: inline-flex; }
+    .reset-link:hover { background: var(--accent-soft); }
+
+    /* Game Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .game-card {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      min-width: 0;
+    }
+    .game-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(59, 110, 246, 0.1);
+    }
+
+    /* Thumb */
+    .thumb-box {
+      width: 66px;
+      height: 66px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      color: var(--text-3);
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-sprite {
+      width: 64px;
+      height: 64px;
+      background-repeat: no-repeat;
+      background-size: 640px 640px;
+    }
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, var(--surface-2), var(--surface-hover));
+    }
+    .thumb-fallback span {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* Card Content */
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .game-link {
+      font-size: 14.5px;
+      font-weight: 750;
+      color: var(--text);
+      line-height: 1.3;
+      word-break: break-word;
+      display: inline;
+    }
+    .game-link:hover { color: var(--accent); text-decoration: underline; }
+    .ext-arrow {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-left: 3px;
+      vertical-align: 1px;
+    }
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-exp { background: var(--purple-soft); color: var(--purple); }
+    .badge-copies { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-owner { background: var(--green-soft); color: var(--green); }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metrics-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .metric {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-2);
+    }
+    .metric-rating { background: var(--gold-soft); color: var(--gold); }
+    .metric-rating.low-vote { background: var(--surface-2); color: var(--text-3); }
+    .metric-w-light { background: var(--green-soft); color: var(--green); }
+    .metric-w-mid { background: var(--accent-soft); color: var(--accent-text); }
+    .metric-w-heavy { background: var(--amber-soft); color: var(--amber); }
+    .metric-w-super { background: var(--rose-soft); color: var(--rose); }
+    .best-hint { color: var(--accent-text); font-weight: 700; margin-left: 2px; }
+
+    .card-mechs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .mini-tag {
+      font-size: 11px;
+      color: var(--text-3);
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    /* Empty & Load more */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-2);
+    }
+    .empty-state h3 { margin: 8px 0 6px; color: var(--text); font-size: 16px; }
+    .empty-state p { margin: 0 0 14px; font-size: 13px; }
+
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .load-more-btn {
+      height: 42px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .load-more-btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+
+    /* Footer */
+    .footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .bgg-attr {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .bgg-attr:hover { border-color: var(--accent); color: var(--accent-text); }
+
+    /* Bottom Sheet / Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .sheet-backdrop.open { display: flex; }
+    @media (min-width: 720px) {
+      .sheet-backdrop { align-items: center; padding: 20px; }
+    }
+    .sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      background: var(--sheet-bg);
+      border-radius: 20px 20px 0 0;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetIn 0.18s ease-out;
+    }
+    @media (min-width: 720px) {
+      .sheet { border-radius: 18px; }
+    }
+    @keyframes sheetIn {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .sheet-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sheet-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    /* Detail Sheet */
+    .detail-hero {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .detail-thumb {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .detail-titles { flex: 1; min-width: 0; }
+    .detail-name { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.3; }
+    .detail-sub { margin-top: 4px; font-size: 13px; color: var(--text-2); }
+    .detail-alt { margin-top: 4px; font-size: 11.5px; color: var(--text-3); }
+
+    .stat-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .stat-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-card-label { font-size: 11px; color: var(--text-3); font-weight: 600; }
+    .stat-card-val { font-size: 17px; font-weight: 800; color: var(--text); }
+    .stat-card-sub { font-size: 11px; color: var(--text-2); }
+
+    .notice-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .detail-mechs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .detail-mech-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .detail-mech-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-hover); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+    .btn-danger {
+      color: var(--rose);
+      border-color: var(--rose-soft);
+      background: var(--rose-soft);
+    }
+
+    /* Mechanism Sheet */
+    .mech-sheet-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mech-sheet-controls .search-input { flex: 1; min-width: 160px; height: 36px; padding-left: 12px; }
+    .seg-control {
+      display: inline-flex;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .mech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (min-width: 460px) {
+      .mech-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .mech-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s;
+    }
+    .mech-item:hover { background: var(--surface-hover); }
+    .mech-item.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .mech-item-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .mech-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-3);
+    }
+    .mech-item.selected .mech-count { color: var(--accent-text); }
+    .mech-name-ko {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    /* Data Manager */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 22px 16px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .drop-zone strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .drop-zone p { margin: 0; font-size: 12px; color: var(--text-2); }
+    .data-info-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .data-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 480px) {
+      .data-actions-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Global drag overlay */
+    .global-drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(59, 110, 246, 0.18);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .global-drop-overlay.visible { display: flex; }
+    .global-drop-card {
+      background: var(--surface);
+      border: 2px dashed var(--accent);
+      border-radius: 20px;
+      padding: 36px 40px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #141821;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 300;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    [data-theme="dark"] .toast { background: #eef2f8; color: #141821; }
+    .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <div class="title-row">
+          <h1 class="app-title" id="appTitle">🎲 보드게임 보유 목록</h1>
+        </div>
+        <div class="sync-meta" id="syncMeta">
+          <span class="stat-pill">로딩 중...</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="openDataBtn" type="button" title="데이터 불러오기 및 단일 HTML 저장">📂 데이터</button>
+        <button class="icon-btn square" id="themeToggleBtn" type="button" title="라이트/다크 모드 전환" aria-label="테마 전환">🌙</button>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="검색 및 필터">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="게임명(한글·영문·별칭) 또는 메커니즘 검색..."
+          autocomplete="off"
+        />
+        <button type="button" class="search-clear" id="searchClearBtn" aria-label="검색어 지우기">×</button>
+      </div>
+
+      <div class="quick-mechs" id="quickMechs"></div>
+
+      <div class="filter-row" id="typePlayerRow">
+        <button type="button" class="chip" data-type="all">전체</button>
+        <button type="button" class="chip" data-type="boardgame">본판</button>
+        <button type="button" class="chip" data-type="boardgameexpansion">확장</button>
+        <span class="row-divider" aria-hidden="true"></span>
+        <button type="button" class="chip" data-players="all">모든 인원</button>
+        <button type="button" class="chip" data-players="1">1인</button>
+        <button type="button" class="chip" data-players="2">2인</button>
+        <button type="button" class="chip" data-players="3">3인</button>
+        <button type="button" class="chip" data-players="4">4인</button>
+        <button type="button" class="chip" data-players="5">5인+</button>
+        <span class="chip subtle-badge" id="playerModeHint">권장 인원 기준</span>
+      </div>
+
+      <div class="owner-row" id="ownerRow"></div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-left">
+          <button type="button" class="mech-trigger" id="openMechBtn">
+            🧩 메커니즘 <span id="mechBtnCount"></span>
+          </button>
+        </div>
+        <div class="sort-group">
+          <select id="sortSelect" class="sort-select" aria-label="정렬 기준">
+            <option value="rating">평점순 (50표↓ 하단)</option>
+            <option value="rank">긱순위순</option>
+            <option value="weight">긱웨이트순</option>
+            <option value="name">이름순</option>
+            <option value="rec">권장 인원순</option>
+            <option value="best">베스트 인원순</option>
+          </select>
+          <button type="button" class="sort-dir-btn" id="sortDirBtn" title="오름차순/내림차순 전환" aria-label="정렬 방향 전환">↓</button>
+        </div>
+      </div>
+
+      <div class="selected-mechs-bar" id="selectedMechsBar"></div>
+    </section>
+
+    <div class="status-bar">
+      <div id="statusText">목록을 불러오는 중...</div>
+      <button type="button" class="reset-link" id="resetFiltersBtn">필터 초기화</button>
+    </div>
+
+    <main class="game-grid" id="gameGrid"></main>
+
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+      <button type="button" class="load-more-btn" id="loadMoreBtn">더 보기</button>
+    </div>
+
+    <footer class="footer">
+      <a class="bgg-attr" href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer">
+        🎲 Powered by BoardGameGeek
+      </a>
+      <div>비영리 개인·동호회 보드게임 카탈로그 · 모든 게임은 BoardGameGeek 공식 페이지와 직접 연결됩니다.</div>
+    </footer>
+  </div>
+
+  <!-- Game Detail Bottom Sheet -->
+  <div class="sheet-backdrop" id="detailBackdrop" role="dialog" aria-modal="true" aria-labelledby="detailSheetTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="detailSheetTitle">게임 상세 정보</h2>
+        <button type="button" class="close-btn" data-close="detailBackdrop" aria-label="닫기">×</button>
+      </div>
+      <div class="sheet-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Mechanism Filter Bottom Sheet -->
+  <div class="sheet-backdrop" id="mechBackdrop" role="dialog" aria-modal="true" aria-labelledby="mechSheetTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="mechSheetTitle">🧩 메커니즘 필터</h2>
+        <button type="button" class="close-btn" data-close="mechBackdrop" aria-label="닫기">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="mech-sheet-controls">
+          <input type="search" id="mechSearchInput" class="search-input" placeholder="메커니즘 이름 검색..." autocomplete="off" />
+          <div class="seg-control" role="group" aria-label="메커니즘 조합 방식">
+            <button type="button" class="seg-btn" id="mechModeAnd" data-mode="AND">AND (모두)</button>
+            <button type="button" class="seg-btn" id="mechModeOr" data-mode="OR">OR (하나 이상)</button>
+          </div>
+        </div>
+        <div class="mech-grid" id="mechGrid"></div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn" id="mechClearBtn">초기화</button>
+        <button type="button" class="btn btn-primary" id="mechApplyBtn">적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Manager Bottom Sheet -->
+  <div class="sheet-backdrop" id="dataBackdrop" role="dialog" aria-modal="true" aria-labelledby="dataSheetTitle">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="dataSheetTitle">📂 데이터 관리 & 단일 HTML 저장</h2>
+        <button type="button" class="close-btn" data-close="dataBackdrop" aria-label="닫기">×</button>
+      </div>
+      <div class="sheet-body">
+        <div class="data-info-box" id="dataInfoBox"></div>
+
+        <label class="drop-zone" id="dropZone" for="fileInput">
+          <strong>📁 data.js / JSON / BGG CSV 파일 불러오기</strong>
+          <p>파일을 여기로 끌어다 놓거나 클릭해서 선택하세요. (브라우저에 자동 저장됩니다)</p>
+          <input type="file" id="fileInput" accept=".js,.txt,.json,.csv" hidden />
+        </label>
+
+        <div class="data-actions-grid">
+          <button type="button" class="btn btn-primary" id="exportSingleHtmlBtn">📦 단일 HTML 저장</button>
+          <button type="button" class="btn" id="exportDataJsBtn">💾 data.js 내보내기</button>
+        </div>
+
+        <button type="button" class="btn btn-danger" id="clearLocalDataBtn" style="display:none;">
+          🔄 브라우저 저장 데이터 삭제 (기본 data.js 복원)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Drag & Drop Overlay -->
+  <div class="global-drop-overlay" id="globalDropOverlay">
+    <div class="global-drop-card">
+      <div style="font-size:36px;margin-bottom:8px;">📂</div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:4px;">여기에 파일을 놓아 바로 불러오기</div>
+      <div style="font-size:13px;color:var(--text-2);">data.js · 보드게임-보유-목록-data.txt · JSON · BGG CSV 지원</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- DATA_SCRIPT_START -->
+  <script src="data.js"></script>
+  <!-- DATA_SCRIPT_END -->
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PAGE_SIZE = 80;
+      const LOW_VOTE_THRESHOLD = 50;
+      const STORAGE_DATA_KEY = 'bgg_custom_data_v1';
+      const STORAGE_THEME_KEY = 'bgg_theme_v1';
+
+      const DEFAULT_MECH_DEFS = [
+        ['Hand Management', '핸드 관리'],
+        ['Solo / Solitaire Game', '솔로'],
+        ['Variable Player Powers', '비대칭'],
+        ['Cooperative Game', '협력'],
+        ['Dice Rolling', '주사위'],
+        ['Open Drafting', '오픈 드래프팅'],
+        ['Deck, Bag, and Pool Building', '덱·백·풀 빌딩'],
+        ['End Game Bonuses', '종료 시 점수'],
+        ['Tile Placement', '타일 놓기'],
+        ['Set Collection', '셋콜렉션'],
+        ['Modular Board', '모듈식'],
+        ['Worker Placement', '일꾼 놓기'],
+        ['Area Majority / Influence', '영향력'],
+        ['Scenario / Mission / Campaign Game', '시나리오 / 캠페인'],
+        ['Income', '수입'],
+        ['Contracts', '계약 / 미션 달성'],
+        ['Push Your Luck', '푸시유어럭'],
+        ['Simultaneous Action Selection', '동시 액션 선택'],
+        ['Tech Trees / Tech Tracks', '기술 트리 / 트랙'],
+        ['Multi-Use Cards', '다용도 카드'],
+        ['Take That', '직접 견제 (테이크 댓)'],
+        ['Action Points', '액션 포인트'],
+        ['Grid Movement', '그리드 이동'],
+        ['Auction / Bidding', '경매'],
+        ['Deduction', '디덕션'],
+        ['Point to Point Movement', '지점 간 이동'],
+        ['Trick-taking', '트릭테이킹'],
+        ['Chaining', '엔진/연쇄'],
+        ['Pick-up and Deliver', '픽업 앤 딜리버리'],
+        ['Closed Drafting', '비공개 드래프팅'],
+        ['Hidden Roles', '히든 롤'],
+        ['Team-Based Game', '팀전'],
+        ['Betting and Bluffing', '블러핑'],
+        ['Real-Time', '실시간'],
+        ['Memory', '메모리']
+      ];
+
+      const MECH_ICONS = [
+        '🃏', '🧍', '⚡', '🤝', '🎲', '🗂️', '🎒', '🏆', '🧩', '📦',
+        '🗺️', '👷', '🚩', '📖', '💰', '📜', '🍀', '⏱️', '🌿', '🔀',
+        '💥', '🔋', '♟️', '🔨', '🔎', '🛤️', '♠️', '⚙️', '🚚', '🤫',
+        '🎭', '👥', '🕶️', '⏳', '🧠'
+      ];
+
+      // Bundled fallback copy of initial window.BGG_DATA
+      const BUNDLED_DATA = window.BGG_DATA || null;
+      let DATA = null;
+      let USING_LOCAL_DATA = false;
+      let SPRITES_AVAILABLE = false;
+      let ALL_OWNERS = [];
+
+      const state = {
+        query: sessionStorage.getItem('bgg_query_v2') || '',
+        type: sessionStorage.getItem('bgg_type_v2') || 'all',
+        players: sessionStorage.getItem('bgg_players_v2') || 'all',
+        sort: sessionStorage.getItem('bgg_sort_v2') || 'rating',
+        dir: sessionStorage.getItem('bgg_dir_v2') || 'desc',
+        mechs: safeJsonParse(sessionStorage.getItem('bgg_mechs_v2'), []),
+        mechMode: sessionStorage.getItem('bgg_mech_mode_v2') || 'AND',
+        owners: safeJsonParse(sessionStorage.getItem('bgg_owners_v2'), []),
+        limit: PAGE_SIZE
+      };
+
+      // DOM refs
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        appTitle: $('appTitle'),
+        syncMeta: $('syncMeta'),
+        searchInput: $('searchInput'),
+        searchClearBtn: $('searchClearBtn'),
+        quickMechs: $('quickMechs'),
+        playerModeHint: $('playerModeHint'),
+        ownerRow: $('ownerRow'),
+        openMechBtn: $('openMechBtn'),
+        mechBtnCount: $('mechBtnCount'),
+        sortSelect: $('sortSelect'),
+        sortDirBtn: $('sortDirBtn'),
+        selectedMechsBar: $('selectedMechsBar'),
+        statusText: $('statusText'),
+        resetFiltersBtn: $('resetFiltersBtn'),
+        gameGrid: $('gameGrid'),
+        loadMoreWrap: $('loadMoreWrap'),
+        loadMoreBtn: $('loadMoreBtn'),
+        themeToggleBtn: $('themeToggleBtn'),
+        openDataBtn: $('openDataBtn'),
+        detailBackdrop: $('detailBackdrop'),
+        detailBody: $('detailBody'),
+        mechBackdrop: $('mechBackdrop'),
+        mechSearchInput: $('mechSearchInput'),
+        mechModeAnd: $('mechModeAnd'),
+        mechModeOr: $('mechModeOr'),
+        mechGrid: $('mechGrid'),
+        mechClearBtn: $('mechClearBtn'),
+        mechApplyBtn: $('mechApplyBtn'),
+        dataBackdrop: $('dataBackdrop'),
+        dataInfoBox: $('dataInfoBox'),
+        dropZone: $('dropZone'),
+        fileInput: $('fileInput'),
+        exportSingleHtmlBtn: $('exportSingleHtmlBtn'),
+        exportDataJsBtn: $('exportDataJsBtn'),
+        clearLocalDataBtn: $('clearLocalDataBtn'),
+        globalDropOverlay: $('globalDropOverlay'),
+        toast: $('toast')
+      };
+
+      function safeJsonParse(str, fallback) {
+        if (!str) return fallback;
+        try {
+          const parsed = JSON.parse(str);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function norm(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/[\s\-_:·.,'"!?()[\]/&+–—]+/g, '');
+      }
+
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function isLowVote(item) {
+        return (Number(item.usersrated) || 0) < LOW_VOTE_THRESHOLD;
+      }
+
+      function bggUrl(id) {
+        return 'https://boardgamegeek.com/boardgame/' + encodeURIComponent(id);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('visible'), 2600);
+      }
+
+      function persistState() {
+        try {
+          sessionStorage.setItem('bgg_query_v2', state.query);
+          sessionStorage.setItem('bgg_type_v2', state.type);
+          sessionStorage.setItem('bgg_players_v2', state.players);
+          sessionStorage.setItem('bgg_sort_v2', state.sort);
+          sessionStorage.setItem('bgg_dir_v2', state.dir);
+          sessionStorage.setItem('bgg_mechs_v2', JSON.stringify(state.mechs));
+          sessionStorage.setItem('bgg_mech_mode_v2', state.mechMode);
+          sessionStorage.setItem('bgg_owners_v2', JSON.stringify(state.owners));
+        } catch (_) {}
+      }
+
+      // Theme
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_THEME_KEY);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        applyTheme(theme, false);
+      }
+
+      function applyTheme(theme, save) {
+        document.documentElement.setAttribute('data-theme', theme);
+        els.themeToggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+        if (save) {
+          try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch (_) {}
+        }
+      }
+
+      // Probe sprites folder once so missing sprites never show broken images
+      function probeSprites() {
+        const img = new Image();
+        img.onload = () => {
+          SPRITES_AVAILABLE = true;
+          render();
+        };
+        img.onerror = () => { SPRITES_AVAILABLE = false; };
+        img.src = 'sprites/s0.jpg';
+      }
+
+      function normalizeDataset(raw) {
+        const d = raw && typeof raw === 'object' ? raw : {};
+        const items = Array.isArray(d.items) ? d.items : [];
+        const mechDefs = Array.isArray(d.mech_defs) && d.mech_defs.length ? d.mech_defs : DEFAULT_MECH_DEFS;
+
+        let baseCount = 0;
+        let expCount = 0;
+        const ownerSet = new Set();
+
+        const prepared = items.map((it) => {
+          const subtype = it.subtype === 'boardgameexpansion' ? 'boardgameexpansion' : 'boardgame';
+          if (subtype === 'boardgameexpansion') expCount++;
+          else baseCount++;
+
+          const mechs = Array.isArray(it.m) ? it.m : [];
+          const mechSearchParts = mechs.map((idx) => {
+            const def = mechDefs[idx];
+            return def ? def[0] + ' ' + def[1] : '';
+          });
+
+          const owners = Array.isArray(it.owners) ? it.owners.filter(Boolean) : [];
+          owners.forEach((o) => ownerSet.add(o));
+
+          const searchBlob = norm([
+            it.name || '',
+            it.name_ko || '',
+            ...(Array.isArray(it.alt) ? it.alt : []),
+            ...mechSearchParts,
+            ...owners
+          ].join(' '));
+
+          return Object.assign({}, it, {
+            subtype,
+            m: mechs,
+            owners,
+            _search: searchBlob
+          });
+        });
+
+        ALL_OWNERS = Array.from(ownerSet).sort((a, b) => a.localeCompare(b, 'ko'));
+
+        return {
+          username: d.username || '',
+          catalog_title: d.catalog_title || '',
+          synced_at: d.synced_at || '',
+          source: d.source || '',
+          total: prepared.length,
+          base_count: baseCount,
+          expansion_count: expCount,
+          mech_defs: mechDefs,
+          items: prepared
+        };
+      }
+
+      function loadInitialData() {
+        let localRaw = null;
+        try {
+          const saved = localStorage.getItem(STORAGE_DATA_KEY);
+          if (saved) localRaw = JSON.parse(saved);
+        } catch (_) {}
+
+        if (localRaw && Array.isArray(localRaw.items)) {
+          DATA = normalizeDataset(localRaw);
+          USING_LOCAL_DATA = true;
+        } else if (BUNDLED_DATA && Array.isArray(BUNDLED_DATA.items)) {
+          DATA = normalizeDataset(BUNDLED_DATA);
+          USING_LOCAL_DATA = false;
+        } else {
+          DATA = normalizeDataset({ username: '', total: 0, items: [], mech_defs: DEFAULT_MECH_DEFS });
+          USING_LOCAL_DATA = false;
+        }
+      }
+
+      function formatSyncDate(iso) {
+        if (!iso) return '동기화 시각 없음';
+        const dt = new Date(iso);
+        if (isNaN(dt.getTime())) return iso;
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        return `${y}.${m}.${d} ${hh}:${mm}`;
+      }
+
+      function renderHeader() {
+        const title = DATA.catalog_title
+          || (DATA.username ? `${DATA.username} 보드게임 목록` : '보드게임 보유 목록');
+        els.appTitle.textContent = '🎲 ' + title;
+        document.title = title;
+
+        const pills = [
+          `<span class="stat-pill">전체 <strong>${DATA.total}</strong>종</span>`,
+          `<span class="stat-pill">본판 <strong>${DATA.base_count}</strong></span>`,
+          `<span class="stat-pill">확장 <strong>${DATA.expansion_count}</strong></span>`,
+          `<span class="stat-pill">🕒 ${escHtml(formatSyncDate(DATA.synced_at))}</span>`
+        ];
+        if (USING_LOCAL_DATA) {
+          pills.push('<span class="stat-pill" style="color:var(--accent-text);">💾 브라우저 저장본</span>');
+        }
+        els.syncMeta.innerHTML = pills.join('');
+      }
+
+      function renderOwnerFilter() {
+        if (ALL_OWNERS.length <= 1) {
+          els.ownerRow.classList.remove('visible');
+          els.ownerRow.innerHTML = '';
+          return;
+        }
+        els.ownerRow.classList.add('visible');
+        const html = [
+          '<span class="quick-label">👤 보유자</span>',
+          `<button type="button" class="chip ${state.owners.length === 0 ? 'active' : ''}" data-owner="__ALL__">전체</button>`
+        ];
+        ALL_OWNERS.forEach((owner) => {
+          const active = state.owners.includes(owner);
+          html.push(`<button type="button" class="chip ${active ? 'active' : ''}" data-owner="${escHtml(owner)}">${escHtml(owner)}</button>`);
+        });
+        els.ownerRow.innerHTML = html.join('');
+      }
+
+      function renderQuickMechs() {
+        const q = norm(state.query);
+        if (!q || q.length < 1) {
+          els.quickMechs.classList.remove('visible');
+          els.quickMechs.innerHTML = '';
+          return;
+        }
+        const matches = [];
+        DATA.mech_defs.forEach((def, idx) => {
+          if (norm(def[0]).includes(q) || norm(def[1]).includes(q)) {
+            matches.push({ idx, ko: def[1], icon: MECH_ICONS[idx] || '🧩' });
+          }
+        });
+        if (!matches.length) {
+          els.quickMechs.classList.remove('visible');
+          els.quickMechs.innerHTML = '';
+          return;
+        }
+        els.quickMechs.classList.add('visible');
+        els.quickMechs.innerHTML = '<span class="quick-label">메커니즘 바로 필터:</span>' +
+          matches.slice(0, 6).map((m) => {
+            const active = state.mechs.includes(m.idx);
+            return `<button type="button" class="chip ${active ? 'active' : ''}" data-quick-mech="${m.idx}">${m.icon} ${escHtml(m.ko)}</button>`;
+          }).join('');
+      }
+
+      function renderControlsUI() {
+        els.searchInput.value = state.query;
+        els.searchClearBtn.classList.toggle('visible', state.query.length > 0);
+
+        document.querySelectorAll('[data-type]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.type === state.type);
+        });
+        document.querySelectorAll('[data-players]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.players === state.players);
+        });
+
+        const useBest = state.sort === 'best';
+        els.playerModeHint.textContent = useBest ? '★ 베스트 인원 기준' : '권장 인원 기준';
+
+        els.sortSelect.value = state.sort;
+        els.sortDirBtn.textContent = state.dir === 'asc' ? '↑' : '↓';
+        els.sortDirBtn.title = state.dir === 'asc' ? '오름차순 (클릭하여 전환)' : '내림차순 (클릭하여 전환)';
+
+        renderMechUI();
+        renderQuickMechs();
+        renderOwnerFilter();
+      }
+
+      function renderMechUI() {
+        const count = state.mechs.length;
+        els.openMechBtn.classList.toggle('has-active', count > 0);
+        els.mechBtnCount.innerHTML = count > 0
+          ? `<span class="mode-pill">${state.mechMode} · ${count}</span>`
+          : '';
+
+        if (count === 0) {
+          els.selectedMechsBar.classList.remove('visible');
+          els.selectedMechsBar.innerHTML = '';
+        } else {
+          els.selectedMechsBar.classList.add('visible');
+          els.selectedMechsBar.innerHTML = state.mechs.map((idx) => {
+            const def = DATA.mech_defs[idx] || ['', '메커니즘'];
+            const icon = MECH_ICONS[idx] || '🧩';
+            return `<button type="button" class="active-mech-tag" data-remove-mech="${idx}" title="클릭하여 제거">${icon} ${escHtml(def[1])} ×</button>`;
+          }).join('');
+        }
+      }
+
+      function matchesPlayers(item, playersFilter, useBest) {
+        if (playersFilter === 'all') return true;
+        const p = Number(playersFilter);
+        const list = useBest
+          ? (Array.isArray(item.best_players) ? item.best_players : [])
+          : (Array.isArray(item.rec_players) && item.rec_players.length
+              ? item.rec_players
+              : null);
+
+        if (list) {
+          return p === 5 ? list.some((n) => n >= 5) : list.includes(p);
+        }
+        // Fallback to min/max when rec_players is empty
+        const minP = Number(item.minplayers) || 0;
+        const maxP = Number(item.maxplayers) || 0;
+        if (!minP && !maxP) return false;
+        return p === 5 ? maxP >= 5 : (p >= minP && p <= maxP);
+      }
+
+      function getFiltered() {
+        const q = norm(state.query);
+        const useBest = state.sort === 'best';
+        const selectedMechs = state.mechs;
+        const selectedOwners = state.owners;
+
+        const filtered = DATA.items.filter((item) => {
+          if (state.type !== 'all' && item.subtype !== state.type) return false;
+          if (!matchesPlayers(item, state.players, useBest)) return false;
+
+          if (selectedMechs.length > 0) {
+            const itemMechs = item.m;
+            if (state.mechMode === 'AND') {
+              if (!selectedMechs.every((m) => itemMechs.includes(m))) return false;
+            } else {
+              if (!selectedMechs.some((m) => itemMechs.includes(m))) return false;
+            }
+          }
+
+          if (selectedOwners.length > 0) {
+            if (!selectedOwners.some((o) => item.owners.includes(o))) return false;
+          }
+
+          if (q && !item._search.includes(q)) return false;
+          return true;
+        });
+
+        filtered.sort(compareItems);
+        return filtered;
+      }
+
+      function playerSortMetric(arr, fallback) {
+        if (Array.isArray(arr) && arr.length > 0) {
+          return arr.reduce((a, b) => a + b, 0) / arr.length;
+        }
+        return fallback;
+      }
+
+      function compareItems(a, b) {
+        const dir = state.dir === 'asc' ? 1 : -1;
+        const key = state.sort;
+
+        if (key === 'rating') {
+          const lowA = isLowVote(a) ? 1 : 0;
+          const lowB = isLowVote(b) ? 1 : 0;
+          if (lowA !== lowB) return lowA - lowB; // 50표 미만 항상 최하위 고정
+          const va = Number(a.average) || 0;
+          const vb = Number(b.average) || 0;
+          if (va !== vb) return (va - vb) * dir;
+          return ((Number(b.usersrated) || 0) - (Number(a.usersrated) || 0));
+        }
+
+        if (key === 'rank') {
+          const hasA = typeof a.rank === 'number' && a.rank > 0;
+          const hasB = typeof b.rank === 'number' && b.rank > 0;
+          if (hasA !== hasB) return hasA ? -1 : 1; // 순위 없는 항목 최하위 고정
+          if (!hasA && !hasB) return (a.name || '').localeCompare(b.name || '', 'ko');
+          return (a.rank - b.rank) * dir;
+        }
+
+        if (key === 'weight') {
+          const hasA = typeof a.weight === 'number' && a.weight > 0;
+          const hasB = typeof b.weight === 'number' && b.weight > 0;
+          if (hasA !== hasB) return hasA ? -1 : 1;
+          if (!hasA && !hasB) return (a.name || '').localeCompare(b.name || '', 'ko');
+          return (a.weight - b.weight) * dir;
+        }
+
+        if (key === 'name') {
+          const na = a.name || '';
+          const nb = b.name || '';
+          return na.localeCompare(nb, 'ko', { numeric: true, sensitivity: 'base' }) * dir;
+        }
+
+        if (key === 'rec' || key === 'best') {
+          const arrA = key === 'best' ? a.best_players : a.rec_players;
+          const arrB = key === 'best' ? b.best_players : b.rec_players;
+          const hasA = Array.isArray(arrA) && arrA.length > 0;
+          const hasB = Array.isArray(arrB) && arrB.length > 0;
+          if (hasA !== hasB) return hasA ? -1 : 1;
+          const va = playerSortMetric(arrA, 0);
+          const vb = playerSortMetric(arrB, 0);
+          if (va !== vb) return (va - vb) * dir;
+          return ((Number(b.average) || 0) - (Number(a.average) || 0));
+        }
+
+        return 0;
+      }
+
+      function weightClass(w) {
+        if (w < 2.0) return 'metric-w-light';
+        if (w < 3.0) return 'metric-w-mid';
+        if (w < 3.8) return 'metric-w-heavy';
+        return 'metric-w-super';
+      }
+
+      function weightLabel(w) {
+        if (!w) return '미집계';
+        if (w < 1.8) return '입문 · 파티';
+        if (w < 2.6) return '라이트 · 패밀리';
+        if (w < 3.4) return '미드웨이트 전략';
+        if (w < 4.1) return '헤비 전략';
+        return '초헤비 게이머즈';
+      }
+
+      function formatPlayersRange(minP, maxP) {
+        if (!minP && !maxP) return '-';
+        if (minP === maxP) return `${minP}인`;
+        return `${minP}–${maxP}인`;
+      }
+
+      function renderThumbHtml(item, extraClass) {
+        const cls = 'thumb-box' + (extraClass ? ' ' + extraClass : '');
+        const initial = escHtml((item.name || '?').trim().charAt(0).toUpperCase());
+        const fallback = `<div class="thumb-fallback">🎲<span>${item.subtype === 'boardgameexpansion' ? 'EXP' : initial}</span></div>`;
+
+        if (item.thumb) {
+          return `<div class="${cls}"><img src="${escHtml(item.thumb)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML='${fallback.replace(/'/g, '&#39;')}'" /></div>`;
+        }
+        if (SPRITES_AVAILABLE && Array.isArray(item.sp) && item.sp.length === 3) {
+          const [sheet, col, row] = item.sp;
+          const x = -col * 64;
+          const y = -row * 64;
+          return `<div class="${cls}"><div class="thumb-sprite" style="background-image:url('sprites/s${sheet}.jpg');background-position:${x}px ${y}px;"></div></div>`;
+        }
+        return `<div class="${cls}">${fallback}</div>`;
+      }
+
+      function renderCard(item) {
+        const lowVote = isLowVote(item);
+        const avgStr = typeof item.average === 'number' && item.average > 0 ? item.average.toFixed(2) : '-';
+        const weightStr = typeof item.weight === 'number' && item.weight > 0 ? item.weight.toFixed(2) : null;
+        const rankStr = typeof item.rank === 'number' && item.rank > 0 ? `#${item.rank.toLocaleString()}` : null;
+        const playersStr = formatPlayersRange(item.minplayers, item.maxplayers);
+        const bestStr = Array.isArray(item.best_players) && item.best_players.length
+          ? `★${item.best_players.join(',')}`
+          : '';
+
+        const badges = [];
+        if (item.subtype === 'boardgameexpansion') badges.push('<span class="badge badge-exp">확장</span>');
+        if (item.copies && item.copies > 1) badges.push(`<span class="badge badge-copies">×${item.copies}</span>`);
+
+        const subTitle = item.name_ko && norm(item.name_ko) !== norm(item.name) ? item.name_ko : '';
+
+        const mechTags = item.m.slice(0, 3).map((idx) => {
+          const def = DATA.mech_defs[idx];
+          return def ? `<span class="mini-tag">${escHtml(def[1])}</span>` : '';
+        }).filter(Boolean);
+        if (item.m.length > 3) {
+          mechTags.push(`<span class="mini-tag">+${item.m.length - 3}</span>`);
+        }
+        if (item.owners && item.owners.length > 0 && ALL_OWNERS.length > 1) {
+          item.owners.forEach((o) => {
+            mechTags.push(`<span class="badge badge-owner">👤 ${escHtml(o)}</span>`);
+          });
+        }
+
+        return `
+          <article class="game-card" data-id="${item.id}" tabindex="0">
+            ${renderThumbHtml(item)}
+            <div class="card-body">
+              <div class="card-top">
+                <a class="game-link" href="${bggUrl(item.id)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+                  ${escHtml(item.name)}<span class="ext-arrow">↗</span>
+                </a>
+                <div class="card-badges">${badges.join('')}</div>
+              </div>
+              ${subTitle ? `<div class="card-sub">${escHtml(subTitle)}${item.year ? ` · ${item.year}` : ''}</div>` : (item.year ? `<div class="card-sub">${item.year}</div>` : '')}
+              <div class="metrics-row">
+                <span class="metric metric-rating ${lowVote ? 'low-vote' : ''}" title="${lowVote ? '평가 50표 미만' : 'BGG 평균 평점'}">
+                  ★ ${avgStr}${lowVote ? ' (50↓)' : ''}
+                </span>
+                ${weightStr ? `<span class="metric ${weightClass(item.weight)}" title="긱웨이트">⚖ ${weightStr}</span>` : ''}
+                ${rankStr ? `<span class="metric" title="BGG 종합 순위">${rankStr}</span>` : ''}
+                <span class="metric" title="플레이 인원">👥 ${playersStr}${bestStr ? `<span class="best-hint">${bestStr}</span>` : ''}</span>
+              </div>
+              ${mechTags.length ? `<div class="card-mechs">${mechTags.join('')}</div>` : ''}
+            </div>
+          </article>
+        `;
+      }
+
+      function hasActiveFilters() {
+        return !!(
+          state.query.trim() ||
+          state.type !== 'all' ||
+          state.players !== 'all' ||
+          state.mechs.length > 0 ||
+          state.owners.length > 0
+        );
+      }
+
+      function render() {
+        renderHeader();
+        renderControlsUI();
+
+        const filtered = getFiltered();
+        const visible = filtered.slice(0, state.limit);
+
+        els.resetFiltersBtn.classList.toggle('visible', hasActiveFilters());
+        els.statusText.innerHTML = filtered.length === DATA.total
+          ? `총 <strong>${DATA.total.toLocaleString()}</strong>종 중 <strong>${visible.length.toLocaleString()}</strong>종 표시`
+          : `검색 결과 <strong>${filtered.length.toLocaleString()}</strong>종 (전체 ${DATA.total.toLocaleString()}종)`;
+
+        if (DATA.total === 0) {
+          els.gameGrid.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:36px;">📂</div>
+              <h3>불러온 보드게임 데이터가 없습니다</h3>
+              <p>화면 아무 곳에나 <code>data.js</code>, <code>보드게임-보유-목록-data.txt</code> 또는 BGG CSV 파일을 끌어다 놓아 시작하세요.</p>
+              <button type="button" class="btn btn-primary" onclick="document.getElementById('openDataBtn').click()">데이터 파일 불러오기</button>
+            </div>
+          `;
+          els.loadMoreWrap.style.display = 'none';
+          return;
+        }
+
+        if (filtered.length === 0) {
+          els.gameGrid.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:32px;">🔍</div>
+              <h3>조건에 맞는 보드게임이 없습니다</h3>
+              <p>검색어나 필터 조건을 완화해 보세요.</p>
+              <button type="button" class="btn" id="emptyResetBtn">필터 초기화</button>
+            </div>
+          `;
+          const er = $('emptyResetBtn');
+          if (er) er.addEventListener('click', resetAllFilters);
+          els.loadMoreWrap.style.display = 'none';
+          return;
+        }
+
+        els.gameGrid.innerHTML = visible.map(renderCard).join('');
+
+        const remaining = filtered.length - visible.length;
+        if (remaining > 0) {
+          els.loadMoreWrap.style.display = 'flex';
+          const nextStep = Math.min(PAGE_SIZE, remaining);
+          els.loadMoreBtn.textContent = `더 보기 (+${nextStep}종 · 남은 ${remaining.toLocaleString()}종)`;
+        } else {
+          els.loadMoreWrap.style.display = 'none';
+        }
+      }
+
+      function openSheet(id) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeSheet(id) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.remove('open');
+        if (!document.querySelector('.sheet-backdrop.open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      function openDetailSheet(gameId) {
+        const item = DATA.items.find((x) => Number(x.id) === Number(gameId));
+        if (!item) return;
+
+        const avg = typeof item.average === 'number' && item.average > 0 ? item.average.toFixed(2) : '-';
+        const bayes = typeof item.bayesaverage === 'number' && item.bayesaverage > 0 ? item.bayesaverage.toFixed(2) : '-';
+        const votes = item.usersrated ? `${Number(item.usersrated).toLocaleString()}명 평가` : '평가 없음';
+        const rank = typeof item.rank === 'number' && item.rank > 0 ? `BGG #${item.rank.toLocaleString()}` : '순위 없음';
+        const weight = typeof item.weight === 'number' && item.weight > 0 ? item.weight.toFixed(2) : '-';
+        const players = formatPlayersRange(item.minplayers, item.maxplayers);
+        const bestStr = Array.isArray(item.best_players) && item.best_players.length ? `베스트 ${item.best_players.join(', ')}인` : '';
+        const recStr = Array.isArray(item.rec_players) && item.rec_players.length ? `권장 ${item.rec_players.join(', ')}인` : '';
+        const playerSub = [bestStr, recStr].filter(Boolean).join(' · ') || '추천 인원 미집계';
+
+        const subTitle = item.name_ko && norm(item.name_ko) !== norm(item.name) ? item.name_ko : '';
+        const alts = Array.isArray(item.alt) ? item.alt.filter((a) => a && norm(a) !== norm(item.name) && norm(a) !== norm(item.name_ko)) : [];
+        const insertQuery = `${item.name} board game insert`;
+        const insertUrl = 'https://www.google.com/search?q=' + encodeURIComponent(insertQuery);
+
+        const mechButtons = item.m.map((idx) => {
+          const def = DATA.mech_defs[idx];
+          if (!def) return '';
+          const icon = MECH_ICONS[idx] || '🧩';
+          return `<button type="button" class="detail-mech-btn" data-detail-mech="${idx}">${icon} ${escHtml(def[1])}</button>`;
+        }).filter(Boolean).join('');
+
+        const ownerInfo = item.owners && item.owners.length
+          ? `<div class="detail-alt">보유자: ${item.owners.map((o) => escHtml(o)).join(', ')}</div>`
+          : '';
+
+        els.detailBody.innerHTML = `
+          <div class="detail-hero">
+            ${renderThumbHtml(item, 'detail-thumb')}
+            <div class="detail-titles">
+              <h3 class="detail-name">${escHtml(item.name)}</h3>
+              ${subTitle ? `<div class="detail-sub">${escHtml(subTitle)}</div>` : ''}
+              <div class="detail-alt">
+                ${item.year ? `${item.year}년` : '연도 미상'} · ${item.subtype === 'boardgameexpansion' ? '확장' : '본판'}${item.copies > 1 ? ` · ${item.copies}카피 보유` : ''} · ID #${item.id}
+              </div>
+              ${alts.length ? `<div class="detail-alt">별칭: ${alts.map(escHtml).join(', ')}</div>` : ''}
+              ${ownerInfo}
+            </div>
+          </div>
+
+          <div class="stat-grid-4">
+            <div class="stat-card">
+              <span class="stat-card-label">평균 평점</span>
+              <span class="stat-card-val">★ ${avg}</span>
+              <span class="stat-card-sub">${votes}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card-label">긱 평점</span>
+              <span class="stat-card-val">${bayes}</span>
+              <span class="stat-card-sub">${rank}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card-label">긱 웨이트</span>
+              <span class="stat-card-val">${weight}</span>
+              <span class="stat-card-sub">${weightLabel(item.weight)}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card-label">플레이 인원</span>
+              <span class="stat-card-val">${players}</span>
+              <span class="stat-card-sub">${escHtml(playerSub)}</span>
+            </div>
+          </div>
+
+          ${isLowVote(item) ? `<div class="notice-box">ℹ️ 평가 참여자가 ${LOW_VOTE_THRESHOLD}명 미만(${item.usersrated || 0}명)인 게임으로, 평점순 정렬 시 최하위에 배치됩니다.</div>` : ''}
+
+          ${mechButtons ? `
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px;">메커니즘 (클릭하면 해당 메커니즘으로 필터링)</div>
+              <div class="detail-mechs">${mechButtons}</div>
+            </div>
+          ` : ''}
+
+          <div class="action-row">
+            <a class="btn btn-primary" href="${bggUrl(item.id)}" target="_blank" rel="noopener noreferrer">BGG 페이지 열기 ↗</a>
+            <a class="btn" href="${insertUrl}" target="_blank" rel="noopener noreferrer">인서트 검색 🔍</a>
+          </div>
+        `;
+
+        els.detailBody.querySelectorAll('[data-detail-mech]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.detailMech);
+            if (!state.mechs.includes(idx)) state.mechs.push(idx);
+            state.limit = PAGE_SIZE;
+            persistState();
+            closeSheet('detailBackdrop');
+            render();
+            showToast(`'${DATA.mech_defs[idx][1]}' 메커니즘 필터가 적용되었습니다.`);
+          });
+        });
+
+        openSheet('detailBackdrop');
+      }
+
+      // Mechanism Sheet
+      let tempMechs = [];
+      let tempMechMode = 'AND';
+
+      function getMechCounts() {
+        const counts = new Array(DATA.mech_defs.length).fill(0);
+        DATA.items.forEach((it) => {
+          it.m.forEach((idx) => {
+            if (idx >= 0 && idx < counts.length) counts[idx]++;
+          });
+        });
+        return counts;
+      }
+
+      function renderMechSheetList() {
+        const counts = getMechCounts();
+        const q = norm(els.mechSearchInput.value);
+
+        els.mechModeAnd.classList.toggle('active', tempMechMode === 'AND');
+        els.mechModeOr.classList.toggle('active', tempMechMode === 'OR');
+
+        const html = [];
+        DATA.mech_defs.forEach((def, idx) => {
+          if (q && !norm(def[0]).includes(q) && !norm(def[1]).includes(q)) return;
+          const selected = tempMechs.includes(idx);
+          const icon = MECH_ICONS[idx] || '🧩';
+          html.push(`
+            <button type="button" class="mech-item ${selected ? 'selected' : ''}" data-mech-idx="${idx}">
+              <div class="mech-item-top">
+                <span>${icon}</span>
+                <span class="mech-count">${counts[idx]}</span>
+              </div>
+              <div class="mech-name-ko">${escHtml(def[1])}</div>
+            </button>
+          `);
+        });
+
+        els.mechGrid.innerHTML = html.length
+          ? html.join('')
+          : '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--text-3);">일치하는 메커니즘이 없습니다.</div>';
+
+        els.mechApplyBtn.textContent = tempMechs.length > 0
+          ? `적용 (${tempMechs.length}개 선택)`
+          : '적용';
+      }
+
+      function openMechSheet() {
+        tempMechs = state.mechs.slice();
+        tempMechMode = state.mechMode;
+        els.mechSearchInput.value = '';
+        renderMechSheetList();
+        openSheet('mechBackdrop');
+      }
+
+      // Data Manager & File Parsing
+      function updateDataInfoBox() {
+        els.dataInfoBox.innerHTML = `
+          <div><strong>현재 데이터:</strong> ${USING_LOCAL_DATA ? '브라우저 저장 데이터 (localStorage)' : '기본 data.js 파일'}</div>
+          <div><strong>계정 / 제목:</strong> ${escHtml(DATA.catalog_title || DATA.username || '미지정')}</div>
+          <div><strong>보유 현황:</strong> 총 ${DATA.total.toLocaleString()}종 (본판 ${DATA.base_count.toLocaleString()} · 확장 ${DATA.expansion_count.toLocaleString()})</div>
+          <div><strong>동기화 시각:</strong> ${escHtml(formatSyncDate(DATA.synced_at))}</div>
+        `;
+        els.clearLocalDataBtn.style.display = USING_LOCAL_DATA ? 'inline-flex' : 'none';
+      }
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { out.push(cur); cur = ''; }
+            else cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function parseBggCsv(text) {
+        const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length < 2) throw new Error('CSV 행이 충분하지 않습니다.');
+        const headers = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
+        const idxOf = (name) => headers.indexOf(name);
+
+        const idIdx = idxOf('objectid');
+        const nameIdx = idxOf('objectname');
+        if (idIdx < 0 || nameIdx < 0) throw new Error('BGG 컬렉션 CSV 형식이 아닙니다 (objectid, objectname 필요).');
+
+        const ownIdx = idxOf('own');
+        const avgIdx = idxOf('average');
+        const bayesIdx = idxOf('bayesaverage');
+        const ratedIdx = idxOf('usersrated');
+        const weightIdx = idxOf('avgweight');
+        const rankIdx = idxOf('rank');
+        const yearIdx = idxOf('yearpublished');
+        const minPIdx = idxOf('minplayers');
+        const maxPIdx = idxOf('maxplayers');
+        const typeIdx = idxOf('itemtype');
+
+        // Build lookup from current DATA to preserve Korean titles, mechanics, thumbs, player polls
+        const existingMap = new Map();
+        if (DATA && Array.isArray(DATA.items)) {
+          DATA.items.forEach((it) => existingMap.set(Number(it.id), it));
+        }
+
+        const byId = new Map();
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (ownIdx >= 0 && cols[ownIdx] !== '1') continue;
+          const id = Number(cols[idIdx]);
+          if (!id) continue;
+
+          if (byId.has(id)) {
+            byId.get(id).copies = (byId.get(id).copies || 1) + 1;
+            continue;
+          }
+
+          const prev = existingMap.get(id) || {};
+          const rawSubtype = typeIdx >= 0 ? (cols[typeIdx] || '').toLowerCase() : '';
+          const subtype = rawSubtype.includes('expansion') || prev.subtype === 'boardgameexpansion'
+            ? 'boardgameexpansion'
+            : 'boardgame';
+          const numOrNull = (val) => {
+            const n = Number(val);
+            return val !== '' && val != null && !isNaN(n) && n > 0 ? n : null;
+          };
+
+          byId.set(id, {
+            id,
+            name: prev.name || cols[nameIdx] || `Game #${id}`,
+            name_ko: prev.name_ko || '',
+            alt: Array.isArray(prev.alt) ? prev.alt : [],
+            year: numOrNull(yearIdx >= 0 ? cols[yearIdx] : '') || prev.year || null,
+            subtype,
+            copies: 1,
+            average: numOrNull(avgIdx >= 0 ? cols[avgIdx] : '') || prev.average || null,
+            bayesaverage: numOrNull(bayesIdx >= 0 ? cols[bayesIdx] : '') || prev.bayesaverage || null,
+            usersrated: numOrNull(ratedIdx >= 0 ? cols[ratedIdx] : '') || prev.usersrated || 0,
+            weight: numOrNull(weightIdx >= 0 ? cols[weightIdx] : '') || prev.weight || null,
+            rank: numOrNull(rankIdx >= 0 ? cols[rankIdx] : '') || prev.rank || null,
+            minplayers: numOrNull(minPIdx >= 0 ? cols[minPIdx] : '') || prev.minplayers || null,
+            maxplayers: numOrNull(maxPIdx >= 0 ? cols[maxPIdx] : '') || prev.maxplayers || null,
+            best_players: Array.isArray(prev.best_players) ? prev.best_players : [],
+            rec_players: Array.isArray(prev.rec_players) ? prev.rec_players : [],
+            m: Array.isArray(prev.m) ? prev.m : [],
+            sp: prev.sp || undefined,
+            thumb: prev.thumb || undefined,
+            owners: Array.isArray(prev.owners) ? prev.owners : undefined
+          });
+        }
+
+        const items = Array.from(byId.values());
+        return {
+          username: DATA.username || 'BGG CSV',
+          catalog_title: DATA.catalog_title || '',
+          synced_at: new Date().toISOString(),
+          source: 'BGG Collection CSV import',
+          mech_defs: DATA.mech_defs || DEFAULT_MECH_DEFS,
+          items
+        };
+      }
+
+      function parseUploadedText(text, filename) {
+        const trimmed = text.replace(/^\uFEFF/, '').trim();
+        if (!trimmed) throw new Error('파일이 비어 있습니다.');
+
+        // 1) window.BGG_DATA = {...};
+        const jsMatch = trimmed.match(/^(?:window\.BGG_DATA|const\s+BGG_DATA|var\s+BGG_DATA)\s*=\s*([\s\S]*?);?\s*$/);
+        if (jsMatch) {
+          return JSON.parse(jsMatch[1]);
+        }
+
+        // 2) JSON
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) {
+            return { username: filename, synced_at: new Date().toISOString(), mech_defs: DEFAULT_MECH_DEFS, items: parsed };
+          }
+          return parsed;
+        }
+
+        // 3) BGG CSV
+        return parseBggCsv(trimmed);
+      }
+
+      function handleFileImport(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = parseUploadedText(String(reader.result || ''), file.name);
+            if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+              throw new Error('유효한 게임 항목(items)을 찾을 수 없습니다.');
+            }
+            const cleanData = stripInternalFields(normalizeDataset(parsed));
+            try {
+              localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(cleanData));
+            } catch (_) {
+              showToast('브라우저 저장 용량 한도로 현재 세션에만 적용됩니다.');
+            }
+            DATA = normalizeDataset(cleanData);
+            USING_LOCAL_DATA = true;
+            state.limit = PAGE_SIZE;
+            updateDataInfoBox();
+            render();
+            closeSheet('dataBackdrop');
+            showToast(`✅ ${DATA.total.toLocaleString()}종 데이터를 불러왔습니다!`);
+          } catch (err) {
+            showToast('❌ 불러오기 실패: ' + (err && err.message ? err.message : '형식을 확인해 주세요.'));
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function stripInternalFields(dataset) {
+        return {
+          username: dataset.username,
+          catalog_title: dataset.catalog_title || undefined,
+          synced_at: dataset.synced_at,
+          source: dataset.source,
+          total: dataset.total,
+          base_count: dataset.base_count,
+          expansion_count: dataset.expansion_count,
+          mech_defs: dataset.mech_defs,
+          items: dataset.items.map((it) => {
+            const copy = Object.assign({}, it);
+            delete copy._search;
+            if (!copy.owners || !copy.owners.length) delete copy.owners;
+            return copy;
+          })
+        };
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportSingleHtml() {
+        const cleanData = stripInternalFields(DATA);
+        const safeJson = JSON.stringify(cleanData).replace(/<\/script>/gi, '<\\/script>');
+        const docClone = document.documentElement.cloneNode(true);
+        // Clean transient UI states in clone
+        docClone.querySelectorAll('.sheet-backdrop.open').forEach((el) => el.classList.remove('open'));
+        const toastEl = docClone.querySelector('#toast');
+        if (toastEl) { toastEl.classList.remove('visible'); toastEl.textContent = ''; }
+        const gridEl = docClone.querySelector('#gameGrid');
+        if (gridEl) gridEl.innerHTML = '';
+
+        let html = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const markerRe = /<!--\s*DATA_SCRIPT_START\s*-->[\s\S]*?<!--\s*DATA_SCRIPT_END\s*-->/;
+        const inlineBlock = `<!-- DATA_SCRIPT_START -->\n  <script>window.BGG_DATA = ${safeJson};<\/script>\n  <!-- DATA_SCRIPT_END -->`;
+        if (markerRe.test(html)) {
+          html = html.replace(markerRe, inlineBlock);
+        } else {
+          html = html.replace('<script src="data.js"><\/script>', inlineBlock);
+        }
+
+        const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        downloadFile(`bgg-collection-${dateTag}.html`, html, 'text/html;charset=utf-8');
+        showToast(`📦 ${DATA.total}종이 내장된 단일 HTML 파일을 저장했습니다.`);
+      }
+
+      function exportDataJs() {
+        const cleanData = stripInternalFields(DATA);
+        const content = 'window.BGG_DATA = ' + JSON.stringify(cleanData) + ';\n';
+        downloadFile('data.js', content, 'application/javascript;charset=utf-8');
+        showToast('💾 data.js 파일을 내보냈습니다.');
+      }
+
+      function resetAllFilters() {
+        state.query = '';
+        state.type = 'all';
+        state.players = 'all';
+        state.mechs = [];
+        state.owners = [];
+        state.limit = PAGE_SIZE;
+        persistState();
+        render();
+      }
+
+      // Event bindings
+      function bindEvents() {
+        els.themeToggleBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+        });
+
+        els.searchInput.addEventListener('input', (e) => {
+          state.query = e.target.value;
+          state.limit = PAGE_SIZE;
+          persistState();
+          render();
+        });
+
+        els.searchClearBtn.addEventListener('click', () => {
+          state.query = '';
+          state.limit = PAGE_SIZE;
+          persistState();
+          render();
+          els.searchInput.focus();
+        });
+
+        // Quick mech chips
+        els.quickMechs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-quick-mech]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.quickMech);
+          if (state.mechs.includes(idx)) {
+            state.mechs = state.mechs.filter((x) => x !== idx);
+          } else {
+            state.mechs.push(idx);
+          }
+          state.limit = PAGE_SIZE;
+          persistState();
+          render();
+        });
+
+        // Type & player chips
+        document.querySelectorAll('[data-type]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.type = btn.dataset.type;
+            state.limit = PAGE_SIZE;
+            persistState();
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-players]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.players = btn.dataset.players;
+            state.limit = PAGE_SIZE;
+            persistState();
+            render();
+          });
+        });
+
+        // Owner filter chips
+        els.ownerRow.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-owner]');
+          if (!btn) return;
+          const owner = btn.dataset.owner;
+          if (owner === '__ALL__') {
+            state.owners = [];
+          } else if (state.owners.includes(owner)) {
+            state.owners = state.owners.filter((o) => o !== owner);
+          } else {
+            state.owners.push(owner);
+          }
+          state.limit = PAGE_SIZE;
+          persistState();
+          render();
+        });
+
+        // Sort select & direction
+        els.sortSelect.addEventListener('change', (e) => {
+          state.sort = e.target.value;
+          // Smart default direction per sort type
+          state.dir = (state.sort === 'rank' || state.sort === 'name') ? 'asc' : 'desc';
+          state.limit = PAGE_SIZE;
+          persistState();
+          render();
+        });
+
+        els.sortDirBtn.addEventListener('click', () => {
+          state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+          state.limit = PAGE_SIZE;
+          persistState();
+          render();
+        });
+
+        // Active mech pill removal
+        els.selectedMechsBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-mech]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.removeMech);
+          state.mechs = state.mechs.filter((x) => x !== idx);
+          state.limit = PAGE_SIZE;
+          persistState();
+          render();
+        });
+
+        els.resetFiltersBtn.addEventListener('click', resetAllFilters);
+
+        // Card click -> Detail Sheet
+        els.gameGrid.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          const card = e.target.closest('.game-card');
+          if (card) openDetailSheet(card.dataset.id);
+        });
+        els.gameGrid.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const card = e.target.closest('.game-card');
+            if (card && !e.target.closest('a')) {
+              e.preventDefault();
+              openDetailSheet(card.dataset.id);
+            }
+          }
+        });
+
+        els.loadMoreBtn.addEventListener('click', () => {
+          state.limit += PAGE_SIZE;
+          render();
+        });
+
+        // Mechanism sheet
+        els.openMechBtn.addEventListener('click', openMechSheet);
+        els.mechSearchInput.addEventListener('input', renderMechSheetList);
+        els.mechModeAnd.addEventListener('click', () => { tempMechMode = 'AND'; renderMechSheetList(); });
+        els.mechModeOr.addEventListener('click', () => { tempMechMode = 'OR'; renderMechSheetList(); });
+        els.mechGrid.addEventListener('click', (e) => {
+          const item = e.target.closest('[data-mech-idx]');
+          if (!item) return;
+          const idx = Number(item.dataset.mechIdx);
+          if (tempMechs.includes(idx)) tempMechs = tempMechs.filter((x) => x !== idx);
+          else tempMechs.push(idx);
+          renderMechSheetList();
+        });
+        els.mechClearBtn.addEventListener('click', () => {
+          tempMechs = [];
+          renderMechSheetList();
+        });
+        els.mechApplyBtn.addEventListener('click', () => {
+          state.mechs = tempMechs.slice();
+          state.mechMode = tempMechMode;
+          state.limit = PAGE_SIZE;
+          persistState();
+          closeSheet('mechBackdrop');
+          render();
+        });
+
+        // Data manager sheet
+        els.openDataBtn.addEventListener('click', () => {
+          updateDataInfoBox();
+          openSheet('dataBackdrop');
+        });
+        els.fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleFileImport(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        els.dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          els.dropZone.classList.add('dragover');
+        });
+        els.dropZone.addEventListener('dragleave', () => els.dropZone.classList.remove('dragover'));
+        els.dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          els.dropZone.classList.remove('dragover');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFileImport(e.dataTransfer.files[0]);
+          }
+        });
+        els.exportSingleHtmlBtn.addEventListener('click', exportSingleHtml);
+        els.exportDataJsBtn.addEventListener('click', exportDataJs);
+        els.clearLocalDataBtn.addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_DATA_KEY);
+          USING_LOCAL_DATA = false;
+          loadInitialData();
+          updateDataInfoBox();
+          render();
+          closeSheet('dataBackdrop');
+          showToast('🔄 기본 data.js 데이터로 복원되었습니다.');
+        });
+
+        // Sheet close buttons & backdrop clicks & Escape key
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+          btn.addEventListener('click', () => closeSheet(btn.dataset.close));
+        });
+        document.querySelectorAll('.sheet-backdrop').forEach((bd) => {
+          bd.addEventListener('click', (e) => {
+            if (e.target === bd) closeSheet(bd.id);
+          });
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.sheet-backdrop.open').forEach((bd) => closeSheet(bd.id));
+          }
+        });
+
+        // Global drag & drop
+        let dragCounter = 0;
+        window.addEventListener('dragenter', (e) => {
+          if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+            dragCounter++;
+            els.globalDropOverlay.classList.add('visible');
+          }
+        });
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('dragleave', () => {
+          dragCounter = Math.max(0, dragCounter - 1);
+          if (dragCounter === 0) els.globalDropOverlay.classList.remove('visible');
+        });
+        window.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dragCounter = 0;
+          els.globalDropOverlay.classList.remove('visible');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFileImport(e.dataTransfer.files[0]);
+          }
+        });
+      }
+
+      // Init
+      initTheme();
+      loadInitialData();
+      bindEvents();
+      render();
+      probeSprites();
+    })();
+  </script>
+</body>
+</html>
